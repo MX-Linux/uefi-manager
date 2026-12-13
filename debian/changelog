@@ -1,3 +1,18 @@
+uefi-manager (26.12) mx; urgency=medium
+
+  * Tighten administrator access: other applications can no longer reuse
+    UEFI Manager's authorization, boot files are copied only from the
+    selected system, and boot options stay out of logs. Installing boot
+    files now requires Linux 5.6 or later.
+  * Fix EFI stub installs that could use the wrong boot options or
+    another partition's kernel settings. Install stays disabled until all
+    required fields are filled in.
+  * Check frugal boot settings before installing, and fix the Next button
+    when switching drives.
+  * Offer an x86-64 AppImage on GitHub.
+
+ -- Adrian <adrian@mxlinux.org>  Sun, 13 Dec 2026 11:04:26 -0500
+
 uefi-manager (26.11) mx; urgency=medium
 
   * Preserve existing boot entries during kernel installs and reinstalls.

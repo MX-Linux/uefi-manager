@@ -2,12 +2,12 @@
 <context>
     <name>Cmd</name>
     <message>
-        <location filename="../src/cmd.cpp" line="173"/>
+        <location filename="../src/cmd.cpp" line="189"/>
         <source>Administrator Access Required</source>
         <translation>Lyp Hyrje Përgjegjësi</translation>
     </message>
     <message>
-        <location filename="../src/cmd.cpp" line="174"/>
+        <location filename="../src/cmd.cpp" line="190"/>
         <source>This operation requires administrator privileges.</source>
         <translation>Ky veprim lyp privilegje përgjegjësi</translation>
     </message>
@@ -135,8 +135,8 @@
     </message>
     <message>
         <location filename="../src/mainwindow.ui" line="465"/>
-        <location filename="../src/mainwindow.cpp" line="954"/>
-        <location filename="../src/mainwindow.cpp" line="1714"/>
+        <location filename="../src/mainwindow.cpp" line="1017"/>
+        <location filename="../src/mainwindow.cpp" line="1851"/>
         <source>Next</source>
         <translation>Pasuesi</translation>
     </message>
@@ -146,310 +146,352 @@
         <translation>Mbrapsht</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="778"/>
-        <location filename="../src/mainwindow.cpp" line="978"/>
-        <location filename="../src/mainwindow.cpp" line="1527"/>
-        <location filename="../src/mainwindow.cpp" line="1537"/>
+        <location filename="../src/mainwindow.cpp" line="833"/>
+        <location filename="../src/mainwindow.cpp" line="1041"/>
+        <location filename="../src/mainwindow.cpp" line="1641"/>
+        <location filename="../src/mainwindow.cpp" line="1651"/>
         <source>UEFI Installer</source>
         <translation>Instalues UEFI</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="779"/>
+        <location filename="../src/mainwindow.cpp" line="834"/>
         <source>A recent frugal install has been detected. Do you wish to add a UEFI entry direct to your UEFI system menu?</source>
         <translation>Është pikuar një instalim i përkorë i freskët. Doni të shtohet një zë UEFI drejt e te menuja UEFI e sistemit tuaj?</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1026"/>
+        <location filename="../src/mainwindow.cpp" line="1097"/>
         <source>Could not retrieve UUID for %1</source>
         <translation>S’u mor dot UUID për %1</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1033"/>
+        <location filename="../src/mainwindow.cpp" line="1104"/>
         <source>Enter passphrase to unlock %1 encrypted partition:</source>
         <translation>Jepni frazëkalimin për të shkyçur pjesën e fshehtëzuar %1:</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1038"/>
+        <location filename="../src/mainwindow.cpp" line="1109"/>
         <source>Passphrase entry cancelled or empty for %1</source>
         <translation>Zë frazëkalimi i anuluar, ose i zbrazët për %1</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1044"/>
+        <location filename="../src/mainwindow.cpp" line="1115"/>
         <source>Could not open %1 LUKS container</source>
         <translation>S’u hap dot kontejner LUKS %1</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1528"/>
+        <location filename="../src/mainwindow.cpp" line="1642"/>
         <source>Are you sure this is the MX or antiX Frugal installation location?
 Missing mandatory files in directory: </source>
         <translation>Jeni i sigurt se kjo është vendndodhja e instalimit të Përkorë MX ose antiX?
 Në drejtori mungojnë kartela të detyrueshme: </translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1592"/>
+        <location filename="../src/mainwindow.cpp" line="1719"/>
         <source>Not enough space on the EFI System Partition to copy the kernel and initrd files.</source>
         <translation>Hapësirë e pamjaftueshme në Pjesë EFI Sistemi për kopjim të kartelave kernel dhe initrd.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1651"/>
+        <location filename="../src/mainwindow.cpp" line="1788"/>
         <source>All fields are required</source>
         <translation>Janë të domosdoshme krejt fushat</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1674"/>
+        <location filename="../src/mainwindow.cpp" line="1811"/>
         <source>Could not select ESP</source>
         <translation>S’u përzgjodh dot ESP</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1692"/>
+        <location filename="../src/mainwindow.cpp" line="1829"/>
         <source>About %1</source>
         <translation>Mbi %1</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="162"/>
+        <location filename="../src/mainwindow.cpp" line="183"/>
         <source>Select EFI file</source>
         <translation>Përzgjidhni kartelë EFI</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="162"/>
+        <location filename="../src/mainwindow.cpp" line="183"/>
         <source>EFI files (*.efi *.EFI)</source>
         <translation>Kartela EFI (*.efi *.EFI)</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="174"/>
-        <location filename="../src/mainwindow.cpp" line="185"/>
-        <location filename="../src/mainwindow.cpp" line="212"/>
-        <location filename="../src/mainwindow.cpp" line="219"/>
-        <location filename="../src/mainwindow.cpp" line="1026"/>
-        <location filename="../src/mainwindow.cpp" line="1038"/>
-        <location filename="../src/mainwindow.cpp" line="1044"/>
-        <location filename="../src/mainwindow.cpp" line="1736"/>
+        <location filename="../src/mainwindow.cpp" line="195"/>
+        <location filename="../src/mainwindow.cpp" line="217"/>
+        <location filename="../src/mainwindow.cpp" line="249"/>
+        <location filename="../src/mainwindow.cpp" line="254"/>
+        <location filename="../src/mainwindow.cpp" line="1088"/>
+        <location filename="../src/mainwindow.cpp" line="1097"/>
+        <location filename="../src/mainwindow.cpp" line="1109"/>
+        <location filename="../src/mainwindow.cpp" line="1115"/>
+        <location filename="../src/mainwindow.cpp" line="1879"/>
         <source>Error</source>
         <translation>Gabim</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="174"/>
-        <location filename="../src/mainwindow.cpp" line="185"/>
+        <location filename="../src/mainwindow.cpp" line="195"/>
+        <location filename="../src/mainwindow.cpp" line="217"/>
         <source>Could not find the source mountpoint for %1</source>
         <translation>S’u gjet dot pikë montimi burimi për %1</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="189"/>
+        <location filename="../src/mainwindow.cpp" line="222"/>
         <source>Set name</source>
         <translation>I vini emër</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="189"/>
+        <location filename="../src/mainwindow.cpp" line="222"/>
         <source>Enter the name for the UEFI menu item:</source>
         <translation>Jepni emrin për zërin e menusë UEFI:</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="212"/>
+        <location filename="../src/mainwindow.cpp" line="249"/>
         <source>Selected file is not in an EFI directory</source>
         <translation>Kartela e përzgjedhur s’është një drejtori EFI</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="219"/>
+        <location filename="../src/mainwindow.cpp" line="254"/>
         <source>Something went wrong, could not add entry.</source>
         <translation>Diç shkoi ters, s’u shtua dot zëri.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="810"/>
-        <location filename="../src/mainwindow.cpp" line="853"/>
-        <location filename="../src/mainwindow.cpp" line="1751"/>
+        <location filename="../src/mainwindow.cpp" line="867"/>
+        <location filename="../src/mainwindow.cpp" line="912"/>
+        <location filename="../src/mainwindow.cpp" line="1894"/>
         <source>Timeout: %1 seconds</source>
         <translation>Mbarim kohe: %1 sekonda</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="812"/>
-        <location filename="../src/mainwindow.cpp" line="852"/>
-        <location filename="../src/mainwindow.cpp" line="859"/>
-        <location filename="../src/mainwindow.cpp" line="1767"/>
+        <location filename="../src/mainwindow.cpp" line="870"/>
+        <location filename="../src/mainwindow.cpp" line="911"/>
+        <location filename="../src/mainwindow.cpp" line="918"/>
+        <location filename="../src/mainwindow.cpp" line="1910"/>
         <source>Boot Next: %1</source>
         <translation>Nis Pasuesin: %1</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="814"/>
+        <location filename="../src/mainwindow.cpp" line="872"/>
         <source>Boot Current: %1</source>
         <translation>Nis të Tanishmin: %1</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="828"/>
-        <source>You can use the Up/Down buttons, or drag &amp; drop items to change boot order.
-- Items are listed in the boot order.
-- Grayed out lines are inactive.</source>
-        <translation>Që të ndryshoni rendin e nisjes, mund të përdorni butonat Sipër/Poshtë, ose të merrni &amp; lini zëra.
-- Zërat paraqiten te rendi i nisjes.
-- Rreshtat e paraqitur me gri janë joaktivë.</translation>
-    </message>
-    <message>
-        <location filename="../src/mainwindow.cpp" line="839"/>
-        <location filename="../src/mainwindow.cpp" line="902"/>
+        <location filename="../src/mainwindow.cpp" line="898"/>
+        <location filename="../src/mainwindow.cpp" line="961"/>
         <source>Set ac&amp;tive</source>
         <translation>Kaloje ak&amp;tiv</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="840"/>
+        <location filename="../src/mainwindow.cpp" line="899"/>
         <source>&amp;Add entry</source>
         <translation>Shtoni &amp;zë</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="841"/>
+        <location filename="../src/mainwindow.cpp" line="900"/>
         <source>Boot &amp;next</source>
         <translation>Nis &amp;pasuesin</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="842"/>
+        <location filename="../src/mainwindow.cpp" line="901"/>
         <source>Move &amp;down</source>
         <translation>Ule p&amp;oshtë</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="843"/>
+        <location filename="../src/mainwindow.cpp" line="902"/>
         <source>&amp;Remove entry</source>
         <translation>&amp;Hiqe zërin</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="845"/>
+        <location filename="../src/mainwindow.cpp" line="904"/>
         <source>Re&amp;set next</source>
         <translation type="unfinished"/>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="846"/>
+        <location filename="../src/mainwindow.cpp" line="905"/>
         <source>Change &amp;timeout</source>
         <translation>Ndryshoni &amp;mbarim kohe</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="847"/>
+        <location filename="../src/mainwindow.cpp" line="906"/>
         <source>Move &amp;up</source>
         <translation>Ngjite &amp;sipër</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="852"/>
-        <location filename="../src/mainwindow.cpp" line="859"/>
+        <location filename="../src/mainwindow.cpp" line="911"/>
+        <location filename="../src/mainwindow.cpp" line="918"/>
         <source>not set, will boot using list order</source>
         <translation>e paujdisur, do të bëhet nisje duke përdorur radhën sipas listës</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="899"/>
+        <location filename="../src/mainwindow.cpp" line="958"/>
         <source>Set &amp;inactive</source>
         <translation>Kaloje &amp;joaktiv  </translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="978"/>
+        <location filename="../src/mainwindow.cpp" line="1041"/>
         <source>Failed to open grub.entry file.</source>
         <translation>S’u arrit të hapet kartela grub.entry.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1695"/>
+        <location filename="../src/mainwindow.cpp" line="1832"/>
         <source>Tool for managing UEFI boot entries</source>
         <translation>Mjet për administrim zërash nisjeje UEFI</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1537"/>
+        <location filename="../src/mainwindow.cpp" line="1651"/>
         <source>Failed to read grub.entry file.</source>
         <translation>S’u arrit të lexohet kartella grub.entry.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="963"/>
-        <location filename="../src/mainwindow.cpp" line="1550"/>
+        <location filename="../src/mainwindow.cpp" line="122"/>
+        <source>Could not clean up. Partitions that UEFI Manager mounted or encrypted devices it unlocked may still be active.</source>
+        <translation>S’u pastrua dot. Pjesët që montoi Përgjegjësi UEFI, ose pajisjet e fshehtëzuara që shkyçim mund të jenë ende aktive.</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="201"/>
+        <source>Warning</source>
+        <translation>Kujdes</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="202"/>
+        <source>%1 is not on an EFI System Partition, so your firmware may not be able to boot it.
+
+Add the entry anyway?</source>
+        <translation>%1 s’është Pjesë EFI Sistemi, ndaj firmware-i juaj mund të mos jetë në gjendje ta nisë.
+
+Të shtohet zëri sido qoftë?</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="886"/>
+        <source>You can use the Up/Down buttons, or drag &amp; drop items to change boot order.
+- Items are listed in the boot order.
+- Grayed out lines are inactive.
+- Italic lines are not in the boot order.</source>
+        <translation>Mundeni të përdorni butonat Sipër/Poshtë, ose të merrni &amp; të lini objekte, që të ndryshoni radhën e nisjes.
+- Objektet shfaqen sipas radhës së nisjes.
+- Rreshta me gri janë zëra joaktivë.
+- Rreshtat në shkronja të pjerrëta s’gjenden te radha e nisjes.</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="971"/>
+        <source>- No boot order is set yet: moving an entry creates one from all listed entries.</source>
+        <translation>- S’është ujdisur ende ndonjë radhë nisjeje: lëvizja e një zëra krijon një të tillë prej krejt zërave të paraqitur.</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="1026"/>
+        <location filename="../src/mainwindow.cpp" line="1664"/>
         <source>Install</source>
         <translation>Instaloje</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1556"/>
+        <location filename="../src/mainwindow.cpp" line="1089"/>
+        <source>%1 is encrypted, but cryptsetup is not installed. Install the cryptsetup package to unlock it.</source>
+        <translation>%1 është e fshehtëzuar, por cryptsetup s’është i instaluar. Që të shkyçet, instaloni paketën cryptsetup.</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="1155"/>
+        <source>Not in the boot order</source>
+        <translation>Jo në radhën e nisjes</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="1670"/>
         <source>Select Frugal Directory</source>
         <translation>Përzgjidhni Drejtori Instalimi të Përkorë</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1563"/>
+        <location filename="../src/mainwindow.cpp" line="1677"/>
         <source>No EFI System Partitions found.</source>
         <translation>S’u gjetën Pjesë EFI Sistemi.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1568"/>
+        <location filename="../src/mainwindow.cpp" line="1682"/>
         <source>Select EFI System Partition</source>
         <translation>Përzgjidhni Pjesë EFI Sistemi</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1569"/>
+        <location filename="../src/mainwindow.cpp" line="1683"/>
         <source>EFI System Partitions:</source>
         <translation>Pjesë EFI Sistemi:</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1579"/>
+        <location filename="../src/mainwindow.cpp" line="1693"/>
         <source>No EFI System Partition selected</source>
         <translation>S’u përzgjodh Pjesë EFI Sistemi</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1586"/>
+        <location filename="../src/mainwindow.cpp" line="1700"/>
         <source>Could not mount selected EFI System Partition</source>
         <translation>S’u montua dot Pjesë e përzgjedhur EFI Sistemi</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1614"/>
-        <location filename="../src/mainwindow.cpp" line="1658"/>
+        <location filename="../src/mainwindow.cpp" line="1712"/>
+        <source>Could not find %1. Nothing was changed on the EFI System Partition.</source>
+        <translation>S’u gjet dot %1. S’u ndryshua gjë te Pjesa EFI e Sistemit.</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="1751"/>
+        <location filename="../src/mainwindow.cpp" line="1795"/>
         <source>Could not mount partition. Please make sure you selected the correct partition.</source>
         <translation>S’u montua dot pjesë. Ju lutemi, sigurohuni se përzgjodhët pjesën e duhur.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1623"/>
+        <location filename="../src/mainwindow.cpp" line="1760"/>
         <source>No directory selected</source>
         <translation>S’u përzgjodh drejtori</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1643"/>
-        <location filename="../src/mainwindow.cpp" line="1680"/>
+        <location filename="../src/mainwindow.cpp" line="1780"/>
+        <location filename="../src/mainwindow.cpp" line="1817"/>
         <source>EFI stub installed successfully.</source>
         <translation type="unfinished"/>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1645"/>
-        <location filename="../src/mainwindow.cpp" line="1682"/>
+        <location filename="../src/mainwindow.cpp" line="1782"/>
+        <location filename="../src/mainwindow.cpp" line="1819"/>
         <source>Failed to install EFI stub.</source>
         <translation type="unfinished"/>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1693"/>
+        <location filename="../src/mainwindow.cpp" line="1830"/>
         <source>Version: </source>
         <translation>Version: </translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1697"/>
+        <location filename="../src/mainwindow.cpp" line="1834"/>
         <source>Copyright (c) MX Linux</source>
         <translation>Të drejta kopjimi (c) MX Linux</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1698"/>
+        <location filename="../src/mainwindow.cpp" line="1835"/>
         <source>%1 License</source>
         <translation>Licencë %1</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1706"/>
+        <location filename="../src/mainwindow.cpp" line="1843"/>
         <source>%1 Help</source>
         <translation>Ndihmë për %1</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1736"/>
+        <location filename="../src/mainwindow.cpp" line="1879"/>
         <source>Something went wrong, could not save boot order.</source>
         <translation>Diç shkoi ters, s’u ruajt dot rend nisjeje.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1746"/>
+        <location filename="../src/mainwindow.cpp" line="1889"/>
         <source>Set timeout</source>
         <translation>Ujdisni mbarim kohe</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1746"/>
+        <location filename="../src/mainwindow.cpp" line="1889"/>
         <source>Timeout in seconds:</source>
         <translation>Mbarim kohe, në sekonda:</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1785"/>
+        <location filename="../src/mainwindow.cpp" line="1928"/>
         <source>Removal confirmation</source>
         <translation>Ripohim heqjeje</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1786"/>
+        <location filename="../src/mainwindow.cpp" line="1929"/>
         <source>Are you sure you want to delete this boot entry?
 %1</source>
         <translation>Jeni i sigurt se doni të fshihet ky zë nisjeje?
@@ -489,45 +531,57 @@ Në drejtori mungojnë kartela të detyrueshme: </translation>
         <translation>&amp;Mbylle</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="85"/>
+        <location filename="../src/main.cpp" line="106"/>
         <source>uefi-manager is a tool for managing UEFI boot entries</source>
         <translation>uefi-manager është një mjet për administrim zërash nisjeje UEFI</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="88"/>
+        <location filename="../src/main.cpp" line="109"/>
         <source>Perform EFI Stub installation for frugal installation.</source>
         <translation type="unfinished"/>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="66"/>
-        <location filename="../src/main.cpp" line="95"/>
+        <location filename="../src/main.cpp" line="115"/>
+        <location filename="../src/main.cpp" line="119"/>
+        <location filename="../src/main.cpp" line="145"/>
+        <location filename="../src/main.cpp" line="148"/>
         <source>UEFI Manager</source>
         <translation>Përgjegjës UEFI</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="89"/>
+        <location filename="../src/main.cpp" line="110"/>
         <source>Run in test mode (bypass UEFI detection for GUI testing).</source>
         <translation>Xhiro nën mënyrën provë (anashkalo pikasje UEFI për testim GUI).</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="96"/>
+        <location filename="../src/main.cpp" line="120"/>
         <source>This system doesn&apos;t seem to support UEFI, or was not booted in UEFI mode. Exiting.</source>
         <translation>Ky sistem s’duket se mbulon UEFI, ose s’qe nisur nën mënyrën UEFI. Po dilet.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="107"/>
+        <location filename="../src/main.cpp" line="131"/>
         <source>Error</source>
         <translation>Gabim</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="108"/>
+        <location filename="../src/main.cpp" line="132"/>
         <source>You seem to be logged in as root, please log out and log in as normal user to use this program.</source>
         <translation>Duket të jeni futur si rrënjë, ju lutemi, që të përdorni këtë program, dilni nga llogaria dhe hyni si përdorues i zakonshëm.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="113"/>
+        <location filename="../src/main.cpp" line="137"/>
         <source>version:</source>
         <translation>version:</translation>
+    </message>
+    <message>
+        <location filename="../src/main.cpp" line="145"/>
+        <source>UEFI Manager is already running.</source>
+        <translation>Përgjegjësi UEFI është tashmë në funksionim.</translation>
+    </message>
+    <message>
+        <location filename="../src/main.cpp" line="149"/>
+        <source>Could not use the lock file %1, so UEFI Manager can&apos;t make sure it is the only instance running. Remove the file if no other instance is running.</source>
+        <translation>S’u përdor dot kartela kyç %1, ndaj Përgjegjësi UEFI s’garanton dot se është e vetmja instancë në funksionim. Hiqeni kartelën, nëse s’ka instancë tjetër në funksionim.</translation>
     </message>
 </context>
 </TS>
