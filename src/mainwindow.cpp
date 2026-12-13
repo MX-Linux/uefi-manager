@@ -1358,9 +1358,16 @@ QString MainWindow::parseGrubOptions(const QString &grubFile, const QStringList 
     } else {
         QStringList escapedRootPatterns;
         for (const QString &p : rootPatterns) {
-            escapedRootPatterns << QRegularExpression::escape(p);
+            if (!p.isEmpty()) {
+                escapedRootPatterns << QRegularExpression::escape(p);
+            }
         }
-        QString pattern = QString("^[[:space:]]*linux[[:space:]]+(/@)?%1/%2[[:space:]]+\\K.*root=(%3).*")
+        if (escapedRootPatterns.isEmpty()) {
+            return {};
+        }
+        // Keep all options after the kernel, but match root= only as a complete argument.
+        QString pattern = QString("^[[:space:]]*linux[[:space:]]+(/@)?%1/%2[[:space:]]+\\K"
+                                  "(?:.*[[:space:]])?root=(%3)(?=[[:space:]]|$).*")
                               .arg(kernelDir, QRegularExpression::escape(vmlinuz), escapedRootPatterns.join("|"));
         cmd.procAsRoot("grep", {"-m1", "-oiP", pattern, grubFile}, &bootOptions);
         bootOptions = bootOptions.trimmed();
