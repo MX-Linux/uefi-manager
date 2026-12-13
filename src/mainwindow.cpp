@@ -532,7 +532,7 @@ bool MainWindow::copyKernel(QStringList *installedUcode)
             return false;
         }
 
-        if (!cmd.procAsRoot("cp", {file, targetFile})) {
+        if (!cmd.procAsRoot("copy-loader", {file, targetFile})) {
             qWarning() << "Failed to copy file:" << file << "to" << targetFile;
             removeNewLoaderDir();
             return false;

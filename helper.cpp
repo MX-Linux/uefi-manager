@@ -23,6 +23,7 @@
 #include <iostream>
 
 #include "helperchecks.h"
+#include "loadercopy.h"
 
 #include <cstdio>
 
@@ -49,7 +50,6 @@ void writeAndFlush(FILE *stream, const QByteArray &data)
 {
     static const QHash<QString, QStringList> commands {
         {"blkid", {"/usr/sbin/blkid", "/sbin/blkid", "/usr/bin/blkid", "/bin/blkid"}},
-        {"cp", {"/usr/bin/cp", "/bin/cp"}},
         {"cryptsetup", {"/usr/sbin/cryptsetup", "/sbin/cryptsetup", "/usr/bin/cryptsetup", "/bin/cryptsetup"}},
 #ifdef APPIMAGE_BUILD
         {"efibootmgr", {QCoreApplication::applicationDirPath() + QStringLiteral("/efibootmgr")}},
@@ -172,15 +172,18 @@ public:
             loader.clear();
             return result;
         }
-        if (command == "cp") {
+        if (command == "copy-loader") {
             if (loader.isEmpty() || args.size() != 2 || !checks::loaderPath(loader, false)
                 || !filenames.contains(args[1].section('/', -1)) || args[1] != loader + "/" + args[1].section('/', -1)
-                || !args[0].startsWith('/') || !QFileInfo(args[0]).isFile()
                 || !checks::matches(QFileInfo(args[0]).fileName(),
                                     R"(vmlinuz(-.+)?|initrd\.(gz|img-.+)|initramfs-.*|(amd|intel)-ucode\.img)")) {
                 return reject("Invalid loader copy");
             }
-        } else if (!checks::allowed(command, args)) {
+            ProcessResult result;
+            result.exitCode = copyLoaderFile(args[0], args[1]) ? 0 : 1;
+            return result;
+        }
+        if (!checks::allowed(command, args)) {
             return reject("Command is not allowed");
         }
         if (command == "mkdir" && !checks::mountPath(args.last())) {

@@ -2,12 +2,14 @@
 #include <QTemporaryDir>
 #include <QTest>
 #include "utils.h"
+#include "../loadercopy.h"
 
 class TestUtils : public QObject
 {
     Q_OBJECT
 
 private slots:
+    void confinedCopy();
     void sortKernelVersions_descending();
     void sortKernelVersions_ascending();
     void sortKernelVersions_mixedFormats();
@@ -177,6 +179,34 @@ void TestUtils::resolveKernelFiles_archMissingInitramfs()
     QCOMPARE(files.vmlinuz, dir.path() + "/vmlinuz-linux-lts");
     QCOMPARE(files.initrd, dir.path() + "/initramfs-linux-lts.img");
     QVERIFY(!QFile::exists(files.initrd));
+}
+
+void TestUtils::confinedCopy()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString boot = dir.filePath("boot");
+    QVERIFY(QDir().mkdir(boot));
+    const QString dest = dir.filePath("copied");
+    QFile kernel(boot + "/vmlinuz");
+    QVERIFY(kernel.open(QIODevice::WriteOnly));
+    QCOMPARE(kernel.write("image"), 5);
+    kernel.close();
+    QVERIFY(QFile::link("vmlinuz", boot + "/local"));
+    QVERIFY(copyLoaderFile(boot + "/local", dest));
+    QFile copied(dest);
+    QVERIFY(copied.open(QIODevice::ReadOnly));
+    QCOMPARE(copied.readAll(), "image");
+    QVERIFY(!copyLoaderFile(kernel.fileName(), dest));
+    QVERIFY(QFile::link("../copied", boot + "/escape"));
+    QVERIFY(QFile::link(dest, boot + "/absolute"));
+    QVERIFY(QFile::link(boot, dir.filePath("alias")));
+    const QString rejected = dir.filePath("rejected");
+    QVERIFY(!copyLoaderFile(boot + "/escape", rejected));
+    QVERIFY(!copyLoaderFile(boot + "/absolute", rejected));
+    QVERIFY(!copyLoaderFile(dir.filePath("alias/vmlinuz"), rejected));
+    QVERIFY(!copyLoaderFile(boot, rejected));
+    QVERIFY(!QFile::exists(rejected));
 }
 
 QTEST_MAIN(TestUtils)

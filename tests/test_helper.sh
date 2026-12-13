@@ -64,7 +64,8 @@ expect_err  "removed command: sfdisk"         exec sfdisk --version
 echo "=== Operation validation ==="
 
 expect_err_msg "reject generic removal" "Command is not allowed" exec rm --version
-expect_err_msg "copy requires a new loader" "Invalid loader copy" exec cp --version
+expect_err_msg "copy requires a new loader" "Invalid loader copy" exec copy-loader --version
+expect_err_msg "reject generic copy" "Command is not allowed" exec cp --version
 expect_err_msg "reject arbitrary directories" "Command is not allowed" exec mkdir -p /tmp
 expect_err_msg "reject mount flags" "Command is not allowed" exec mount --version
 expect_err_msg "reject arbitrary reads" "Command is not allowed" exec grep -m1 -oP '^x' /etc/os-release
