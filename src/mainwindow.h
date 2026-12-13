@@ -129,6 +129,7 @@ private:
     void toggleUefiActive(QListWidget *listEntries);
     void addDevToList();
     void addUefiEntry(QWidget *dialogUefi);
+    [[nodiscard]] bool stubReady() const;
     void checkDoneStub();
     void kernelSelectionChanged(const QString &kernel);
     void clearEntryWidget();

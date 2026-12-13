@@ -262,12 +262,16 @@ void MainWindow::addUefiEntry(QWidget *dialogUefi)
     QTimer::singleShot(0, this, &MainWindow::refreshEntries);
 }
 
+bool MainWindow::stubReady() const
+{
+    return !kernelRootDir.isEmpty() && !ui->comboDriveStub->currentText().isEmpty()
+           && !ui->comboPartitionStub->currentText().isEmpty() && !ui->comboKernel->currentText().isEmpty()
+           && !ui->textEntryName->text().trimmed().isEmpty() && !ui->textKernelOptions->text().trimmed().isEmpty();
+}
+
 void MainWindow::checkDoneStub()
 {
-    bool allDone = !ui->comboDriveStub->currentText().isEmpty() && !ui->comboPartitionStub->currentText().isEmpty()
-                   && !ui->comboKernel->currentText().isEmpty() && !ui->textEntryName->text().isEmpty()
-                   && !ui->textKernelOptions->text().isEmpty();
-    ui->pushNext->setEnabled(allDone);
+    ui->pushNext->setEnabled(stubReady());
 }
 
 // Clear existing widgets and layout from tabManageUefi
@@ -1061,10 +1065,7 @@ void MainWindow::refreshStubInstall()
     if (ui->textEntryName->text().isEmpty()) {
         ui->textEntryName->setText(getDistroName(true));
     }
-    if (!ui->comboDriveStub->currentText().isEmpty() && !ui->comboPartitionStub->currentText().isEmpty()
-        && !ui->comboKernel->currentText().isEmpty() && !ui->textEntryName->text().isEmpty()) {
-        ui->pushNext->setEnabled(true);
-    }
+    checkDoneStub();
 }
 
 bool MainWindow::readGrubEntry()
@@ -1805,8 +1806,7 @@ void MainWindow::pushNextClicked()
             }
         }
     } else if (ui->tabWidget->currentIndex() == Tab::StubInstall) {
-        if (ui->comboDriveStub->currentText().isEmpty() || ui->comboPartitionStub->currentText().isEmpty()
-            || kernelRootDir.isEmpty() || ui->textEntryName->text().isEmpty()) {
+        if (!stubReady()) {
             QMessageBox::warning(this, QApplication::applicationDisplayName(), tr("All fields are required"));
             return;
         }
@@ -1824,7 +1824,7 @@ void MainWindow::pushNextClicked()
         ui->pushNext->setEnabled(false);
         ui->pushCancel->setEnabled(false);
         const auto restoreButtons = qScopeGuard([this]() {
-            ui->pushNext->setEnabled(true);
+            checkDoneStub();
             ui->pushCancel->setEnabled(true);
         });
 
