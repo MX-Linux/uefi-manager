@@ -122,11 +122,11 @@ private:
     [[nodiscard]] bool installEfiStub(const QString &esp);
     [[nodiscard]] bool isLuks(const QString &part);
     [[nodiscard]] bool readGrubEntry();
-    static void removeUefiEntry(QListWidget *listEntries, QWidget *uefiDialog);
-    static void setUefiBootNext(QListWidget *listEntries, QLabel *textBootNext);
+    void removeUefiEntry(QListWidget *listEntries, QWidget *uefiDialog);
+    void setUefiBootNext(QListWidget *listEntries, QLabel *textBootNext);
     void setUefiTimeout(QWidget *uefiDialog, QLabel *textTimeout);
     static void sortUefiBootOrder(const QStringList &order, QListWidget *list);
-    static void toggleUefiActive(QListWidget *listEntries);
+    void toggleUefiActive(QListWidget *listEntries);
     void addDevToList();
     void addUefiEntry(QWidget *dialogUefi);
     void checkDoneStub();

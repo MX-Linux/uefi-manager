@@ -61,6 +61,26 @@ expect_err  "removed command: lsblk"          exec lsblk --version
 expect_err  "removed command: mountpoint"     exec mountpoint /
 expect_err  "removed command: sfdisk"         exec sfdisk --version
 
+echo "=== Operation validation ==="
+
+expect_err_msg "reject generic removal" "Command is not allowed" exec rm --version
+expect_err_msg "copy requires a new loader" "Invalid loader copy" exec cp --version
+expect_err_msg "reject arbitrary directories" "Command is not allowed" exec mkdir -p /tmp
+expect_err_msg "reject mount flags" "Command is not allowed" exec mount --version
+expect_err_msg "reject arbitrary reads" "Command is not allowed" exec grep -m1 -oP '^x' /etc/os-release
+expect_err_msg "reject extra firmware flags" "Command is not allowed" exec efibootmgr --version --verbose
+expect_err_msg "reject malformed IDs" "Command is not allowed" exec efibootmgr -n abcd0
+expect_err_msg "reject arbitrary cryptsetup actions" "Command is not allowed" exec cryptsetup --version
+expect_err_msg "reject traversal" "lib subcommand is not allowed" lib cleanup_temp --dirs /tmp/../tmp
+
+replies=$(printf '%s\n' '[["exec","grep","--version"],""]' '[["exec","rm","--version"],""]' \
+    '[["exec","grep","--version"],""]' | "$HELPER" session)
+mapfile -t lines <<< "$replies"
+[[ ${#lines[@]} == 3 && ${lines[0]} == '[0,'* && ${lines[1]} == '[1,'* && ${lines[2]} == '[0,'* ]] || {
+    echo "FAIL: session did not isolate consecutive requests" >&2
+    exit 1
+}
+
 echo "=== No arguments ==="
 
 expect_err_msg "no args" "Missing helper action"

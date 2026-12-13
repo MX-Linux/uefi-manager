@@ -290,7 +290,7 @@ void MainWindow::removeNewLoaderDir()
     if (!loaderDirCreated) {
         return;
     }
-    cmd.procAsRoot("rm", {"-rf", "--", espMountPoint + "/EFI/" + loaderSubDir});
+    cmd.procAsRoot("rollback", {espMountPoint + "/EFI/" + loaderSubDir});
     loaderDirCreated = false;
 }
 
@@ -395,7 +395,7 @@ void MainWindow::toggleUefiActive(QListWidget *listEntries)
         item.chop(1);
     }
 
-    if (Cmd().procAsRoot("efibootmgr", {isActive ? "--inactive" : "--active", "-b", item})) {
+    if (cmd.procAsRoot("efibootmgr", {isActive ? "--inactive" : "--active", "-b", item})) {
         listEntries->currentItem()->setText(QString("Boot%1%2 %3").arg(item, isActive ? "" : "*", rest));
         listEntries->currentItem()->setBackground(isActive ? QBrush(Qt::gray) : QBrush());
     }
@@ -917,9 +917,9 @@ void MainWindow::refreshEntries()
     auto *textTimeout = new QLabel(tr("Timeout: %1 seconds").arg("0"), ui->tabManageUefi);
     listEntries->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
 
-    connect(pushResetNext, &QPushButton::clicked, ui->tabManageUefi, [textBootNext]() {
+    connect(pushResetNext, &QPushButton::clicked, ui->tabManageUefi, [this, textBootNext]() {
         Cmd::resetElevation();
-        if (Cmd().procAsRoot("efibootmgr", {"-N"})) {
+        if (cmd.procAsRoot("efibootmgr", {"-N"})) {
             textBootNext->setText(tr("Boot Next: %1").arg(tr("not set, will boot using list order")));
         }
     });
@@ -928,11 +928,11 @@ void MainWindow::refreshEntries()
     connect(pushAddEntry, &QPushButton::clicked, this,
             [this]() { Cmd::resetElevation(); addUefiEntry(ui->tabManageUefi); });
     connect(pushBootNext, &QPushButton::clicked, this,
-            [listEntries, textBootNext]() { Cmd::resetElevation(); setUefiBootNext(listEntries, textBootNext); });
+            [this, listEntries, textBootNext]() { Cmd::resetElevation(); setUefiBootNext(listEntries, textBootNext); });
     connect(pushRemove, &QPushButton::clicked, this,
             [this, listEntries]() { Cmd::resetElevation(); removeUefiEntry(listEntries, ui->tabManageUefi); });
 
-    connect(pushActive, &QPushButton::clicked, ui->tabManageUefi, [listEntries]() { Cmd::resetElevation(); toggleUefiActive(listEntries); });
+    connect(pushActive, &QPushButton::clicked, ui->tabManageUefi, [this, listEntries]() { Cmd::resetElevation(); toggleUefiActive(listEntries); });
     connect(pushUp, &QPushButton::clicked, ui->tabManageUefi, [this, listEntries, pushUp, pushDown]() {
         pushUp->setEnabled(false);
         pushDown->setEnabled(false);
@@ -1880,7 +1880,7 @@ bool MainWindow::saveBootOrder(const QListWidget *list)
     const QString order = orderList.join(',');
     if (!cmd.procAsRoot("efibootmgr", {"-o", order})) {
         // Only show generic error if it wasn't already an elevation failure (which shows its own message)
-        if (cmd.exitCode() != 126 && cmd.exitCode() != 127) {
+        if (!Cmd::elevationWasDenied()) {
             QMessageBox::critical(this, tr("Error"), tr("Something went wrong, could not save boot order."));
         }
         return false;
@@ -1894,7 +1894,7 @@ void MainWindow::setUefiTimeout(QWidget *uefiDialog, QLabel *textTimeout)
     int newTimeout = QInputDialog::getInt(uefiDialog, tr("Set timeout"), tr("Timeout in seconds:"), cachedTimeout,
                                           0, 65535, 1, &ok);
 
-    if (ok && Cmd().procAsRoot("efibootmgr", {"-t", QString::number(newTimeout)})) {
+    if (ok && cmd.procAsRoot("efibootmgr", {"-t", QString::number(newTimeout)})) {
         cachedTimeout = newTimeout;
         textTimeout->setText(tr("Timeout: %1 seconds").arg(newTimeout));
     }
@@ -1911,7 +1911,7 @@ void MainWindow::setUefiBootNext(QListWidget *listEntries, QLabel *textBootNext)
         item.remove(bootStripRegex);
 
         if (hexIdRegex.match(item).hasMatch()
-            && Cmd().procAsRoot("efibootmgr", {"-n", item})) {
+            && cmd.procAsRoot("efibootmgr", {"-n", item})) {
             textBootNext->setText(tr("Boot Next: %1").arg(item));
         }
     }
@@ -1942,7 +1942,7 @@ void MainWindow::removeUefiEntry(QListWidget *listEntries, QWidget *uefiDialog)
         return;
     }
 
-    if (Cmd().procAsRoot("efibootmgr", {"-B", "-b", item})) {
+    if (cmd.procAsRoot("efibootmgr", {"-B", "-b", item})) {
         delete currentItem;
     }
     emit listEntries->itemSelectionChanged();

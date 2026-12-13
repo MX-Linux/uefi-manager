@@ -18,7 +18,11 @@
 #include <QFileInfo>
 #include <QHash>
 #include <QProcess>
-#include <QSet>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <iostream>
+
+#include "helperchecks.h"
 
 #include <cstdio>
 
@@ -26,7 +30,6 @@ namespace
 {
 struct ProcessResult
 {
-    bool started = false;
     int exitCode = 1;
     QProcess::ExitStatus exitStatus = QProcess::NormalExit;
     QByteArray standardOutput;
@@ -41,19 +44,6 @@ void writeAndFlush(FILE *stream, const QByteArray &data)
     }
 }
 
-void printError(const QString &message)
-{
-    writeAndFlush(stderr, message.toUtf8() + '\n');
-}
-
-[[nodiscard]] QByteArray readHelperInput()
-{
-    QFile input;
-    if (!input.open(stdin, QIODevice::ReadOnly)) {
-        return {};
-    }
-    return input.readAll();
-}
 
 [[nodiscard]] const QHash<QString, QStringList> &allowedCommands()
 {
@@ -70,19 +60,8 @@ void printError(const QString &message)
         {"grep", {"/usr/bin/grep", "/bin/grep"}},
         {"mkdir", {"/usr/bin/mkdir", "/bin/mkdir"}},
         {"mount", {"/usr/bin/mount", "/bin/mount"}},
-        {"rm", {"/usr/bin/rm", "/bin/rm"}},
     };
     return commands;
-}
-
-[[nodiscard]] const QSet<QString> &allowedLibSubcommands()
-{
-    static const QSet<QString> subcommands {
-        QStringLiteral("cleanup_temp"),
-        QStringLiteral("copy_log"),
-        QStringLiteral("write_checkfile"),
-    };
-    return subcommands;
 }
 
 [[nodiscard]] QString resolveBinary(const QStringList &candidates)
@@ -108,7 +87,6 @@ void printError(const QString &message)
         return result;
     }
 
-    result.started = true;
     if (!input.isEmpty()) {
         process.write(input);
     }
@@ -122,88 +100,147 @@ void printError(const QString &message)
     return result;
 }
 
-[[nodiscard]] int relayResult(const ProcessResult &result)
-{
-    writeAndFlush(stdout, result.standardOutput);
-    writeAndFlush(stderr, result.standardError);
-    if (!result.started) {
-        return result.exitCode;
-    }
+ProcessResult reject(const QString &reason) {
+    ProcessResult error;
+    error.standardError = reason.toUtf8() + '\n';
+    return error;
+}
+
+int status(const ProcessResult &result) {
     return result.exitStatus == QProcess::NormalExit ? result.exitCode : 1;
 }
 
-[[nodiscard]] int runAllowedCommand(const QString &command, const QStringList &args, const QByteArray &input = {})
-{
-    const auto commandIt = allowedCommands().constFind(command);
-    if (commandIt == allowedCommands().constEnd()) {
-        printError(QString("Command is not allowed: %1").arg(command));
-        return 1;
+// A loader can only be populated or rolled back by the session that created it.
+class Session {
+    QString loader;
+
+    bool isEsp(const QString &path) const {
+        const auto device = QString::fromLocal8Bit(QStorageInfo(path).device());
+        if (!checks::device(device)) {
+            return false;
+        }
+        const auto result = runProcess(resolveBinary(allowedCommands().value("blkid")),
+                                       {"-p", "-s", "PART_ENTRY_TYPE", "-o", "value", device});
+        const QString type = QString::fromLatin1(result.standardOutput.trimmed()).toLower();
+        return status(result) == 0 && (type == ESP_GUID_GPT || type == ESP_TYPE_MBR);
     }
 
-    const QString program = resolveBinary(commandIt.value());
-    if (program.isEmpty()) {
-        printError(QString("Command is not available: %1").arg(command));
-        return 127;
-    }
+    const QStringList filenames {"vmlinuz", "initrd.img", "amducode.img", "intucode.img"};
 
-    return relayResult(runProcess(program, args, input));
-}
-
-[[nodiscard]] int handleExec(const QStringList &args)
-{
-    if (args.isEmpty()) {
-        printError(QStringLiteral("exec requires a command name"));
-        return 1;
-    }
-    return runAllowedCommand(args.constFirst(), args.mid(1), readHelperInput());
-}
-
-[[nodiscard]] int handleLib(const QStringList &args)
-{
-    if (args.isEmpty()) {
-        printError(QStringLiteral("lib requires a subcommand"));
-        return 1;
-    }
-
-    const QString subcommand = args.constFirst();
-    if (!allowedLibSubcommands().contains(subcommand)) {
-        printError(QString("lib subcommand is not allowed: %1").arg(subcommand));
-        return 1;
-    }
-
+    ProcessResult library(const QStringList &args, const QByteArray &input) {
+        if (!checks::library(args)) {
+            return reject("lib subcommand is not allowed");
+        }
 #ifdef APPIMAGE_BUILD
-    const QFileInfo info(QCoreApplication::applicationDirPath() + QStringLiteral("/uefimanager-lib"));
+        const QString path = QCoreApplication::applicationDirPath() + "/uefimanager-lib";
 #else
-    const QFileInfo info(QStringLiteral("/usr/lib/uefi-manager/uefimanager-lib"));
+        const QString path = "/usr/lib/uefi-manager/uefimanager-lib";
 #endif
-    if (!info.exists() || !info.isExecutable()) {
-        printError(QStringLiteral("uefimanager-lib is not available"));
-        return 127;
+        return runProcess(path, args, input);
     }
 
-    return relayResult(runProcess(info.absoluteFilePath(), args, readHelperInput()));
-}
+public:
+    ProcessResult request(const QStringList &request, const QByteArray &input = {}) {
+        if (request.isEmpty()) {
+            return reject("Missing helper action");
+        }
+        for (const auto &field : request) {
+            if (field.contains(QChar::Null)) {
+                return reject("Invalid argument");
+            }
+        }
+        if (request[0] == "lib") {
+            return request.size() == 1 ? reject("lib requires a subcommand") : library(request.mid(1), input);
+        }
+        if (request[0] != "exec") {
+            return reject("Unsupported helper action");
+        }
+        if (request.size() < 2) {
+            return reject("exec requires a command name");
+        }
+        const QString command = request[1];
+        const QStringList args = request.mid(2);
+        if (command == "rollback") {
+            if (loader.isEmpty() || args != QStringList{loader} || !checks::loaderPath(loader, false)) {
+                return reject("Invalid rollback");
+            }
+            for (const auto &name : filenames) {
+                QFile::remove(loader + "/" + name);
+            }
+            ProcessResult result;
+            result.exitCode = QDir().rmdir(loader) ? 0 : 1;
+            loader.clear();
+            return result;
+        }
+        if (command == "cp") {
+            if (loader.isEmpty() || args.size() != 2 || !checks::loaderPath(loader, false)
+                || !filenames.contains(args[1].section('/', -1)) || args[1] != loader + "/" + args[1].section('/', -1)
+                || !args[0].startsWith('/') || !QFileInfo(args[0]).isFile()
+                || !checks::matches(QFileInfo(args[0]).fileName(),
+                                    R"(vmlinuz(-.+)?|initrd\.(gz|img-.+)|initramfs-.*|(amd|intel)-ucode\.img)")) {
+                return reject("Invalid loader copy");
+            }
+        } else if (!checks::allowed(command, args)) {
+            return reject("Command is not allowed");
+        }
+        if (command == "mkdir" && !checks::mountPath(args.last())) {
+            QFileInfo existing(args.last());
+            while (!existing.exists() && existing.filePath() != "/") {
+                existing.setFile(existing.path());
+            }
+            if (!isEsp(existing.filePath())) {
+                return reject("Expected an EFI system partition");
+            }
+        }
+        const QString program = resolveBinary(allowedCommands().value(command));
+        if (program.isEmpty()) {
+            return reject("Command is not available");
+        }
+        // Temporary filesystems supply data only. Enforce these options here for every client.
+        const QStringList commandArgs = command == "mount" ? QStringList{"-o", "nosuid,nodev,noexec"} + args : args;
+        auto result = runProcess(program, commandArgs, input);
+        if (status(result) == 0) {
+            if (command == "mkdir" && args.size() == 1) {
+                loader = args.first();
+            } else if (command == "efibootmgr" && args.contains("--create")) {
+                loader.clear();
+            }
+        }
+        return result;
+    }
+};
 } // namespace
 
-int main(int argc, char *argv[])
-{
+int main(int argc, char *argv[]) {
     QCoreApplication app(argc, argv);
     const QStringList args = app.arguments().mid(1);
-    if (args.isEmpty()) {
-        printError(QStringLiteral("Missing helper action"));
-        return 1;
+    Session session;
+    if (args != QStringList{"session"}) {
+        QFile input;
+        if (!input.open(stdin, QIODevice::ReadOnly)) {
+            return 1;
+        }
+        const auto result = session.request(args, input.readAll());
+        writeAndFlush(stdout, result.standardOutput);
+        writeAndFlush(stderr, result.standardError);
+        return status(result);
     }
 
-    const QString action = args.constFirst();
-    const QStringList remainingArgs = args.mid(1);
-
-    if (action == QLatin1String("exec")) {
-        return handleExec(remainingArgs);
+    // Only the launching GUI owns these pipes. One compact JSON line per request and reply.
+    std::string line;
+    while (std::getline(std::cin, line)) {
+        const auto message = QJsonDocument::fromJson(QByteArray::fromStdString(line)).array();
+        if (message.size() != 2 || !message[0].isArray() || !message[1].isString()) {
+            return 1;
+        }
+        QStringList fields;
+        for (const auto &value : message[0].toArray()) {
+            fields << value.toString();
+        }
+        const auto result = session.request(fields, QByteArray::fromBase64(message[1].toString().toLatin1()));
+        const QJsonArray reply {status(result), QString::fromUtf8(result.standardOutput),
+                                QString::fromUtf8(result.standardError)};
+        writeAndFlush(stdout, QJsonDocument(reply).toJson(QJsonDocument::Compact) + '\n');
     }
-    if (action == QLatin1String("lib")) {
-        return handleLib(remainingArgs);
-    }
-
-    printError(QString("Unsupported helper action: %1").arg(action));
-    return 1;
+    return 0;
 }

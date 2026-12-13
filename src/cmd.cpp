@@ -27,6 +27,10 @@
 #include <QDebug>
 #include <QEventLoop>
 #include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QScopedValueRollback>
+#include <QScopeGuard>
 #include <QMessageBox>
 #include <QWidget>
 
@@ -59,6 +63,14 @@ Cmd::Cmd(QObject *parent)
             Qt::UniqueConnection);
     connect(this, &Cmd::readyReadStandardOutput, this, &Cmd::handleStandardOutput);
     connect(this, &Cmd::readyReadStandardError, this, &Cmd::handleStandardError);
+}
+
+Cmd::~Cmd()
+{
+    if (session.state() != QProcess::NotRunning) {
+        session.closeWriteChannel();
+        session.waitForFinished(3000);
+    }
 }
 
 void Cmd::handleStandardOutput()
@@ -159,7 +171,7 @@ bool Cmd::helperProc(const QStringList &helperArgs, QString *output, const QByte
     }
 
     const QString program = (getuid() == 0) ? helper : elevationCommand;
-    QStringList programArgs = helperArgs;
+    QStringList programArgs {"session"};
     if (getuid() != 0) {
 #ifdef APPIMAGE_BUILD
         // Reopen the image after authorization so the helper runs from its own mount.
@@ -175,20 +187,60 @@ bool Cmd::helperProc(const QStringList &helperArgs, QString *output, const QByte
 #endif
     }
 
-    const bool result = proc(program, programArgs, output, input, quiet, Elevation::No);
-    if (exitCode() == EXIT_CODE_PERMISSION_DENIED || exitCode() == EXIT_CODE_COMMAND_NOT_FOUND) {
-        handleElevationError();
+    if (requesting) {
+        return false;
     }
-    return result;
+    const QScopedValueRollback<bool> busy(requesting, true);
+    QApplication::setOverrideCursor(Qt::BusyCursor);
+    const auto restoreCursor = qScopeGuard([] { QApplication::restoreOverrideCursor(); });
+    if (quiet == QuietMode::No) {
+        qDebug() << "Helper operation:" << helperArgs.value(1);
+    }
+    QEventLoop loop;
+    connect(&session, &QProcess::readyReadStandardOutput, &loop, [&]() {
+        if (session.canReadLine()) {
+            loop.quit();
+        }
+    });
+    connect(&session, &QProcess::finished, &loop, &QEventLoop::quit);
+    connect(&session, &QProcess::errorOccurred, &loop, [&](QProcess::ProcessError error) {
+        if (error == QProcess::FailedToStart) {
+            loop.quit();
+        }
+    });
+    if (session.state() == QProcess::NotRunning) {
+        session.start(program, programArgs);
+    }
+    const QJsonArray request {QJsonArray::fromStringList(helperArgs),
+                              input ? QString::fromLatin1(input->toBase64()) : QStringLiteral("")};
+    if (session.state() != QProcess::NotRunning) {
+        session.write(QJsonDocument(request).toJson(QJsonDocument::Compact) + '\n');
+        loop.exec(QEventLoop::ExcludeUserInputEvents);
+    }
+    if (!session.canReadLine()) {
+        if (session.exitCode() == EXIT_CODE_PERMISSION_DENIED || session.exitCode() == EXIT_CODE_COMMAND_NOT_FOUND) {
+            handleElevationError();
+        } else {
+            qWarning() << "Privileged helper stopped unexpectedly";
+        }
+        return false;
+    }
+    const auto reply = QJsonDocument::fromJson(session.readLine()).array();
+    if (reply.size() != 3) {
+        return false;
+    }
+    if (!reply[2].toString().isEmpty()) {
+        emit errorAvailable(reply[2].toString());
+    }
+    if (output) {
+        *output = reply[1].toString().trimmed();
+    }
+    return reply[0].toInt(-1) == 0;
 }
 
 bool Cmd::procElevated(const QString &cmd, const QStringList &args, QString *output, QuietMode quiet,
                        const QByteArray *input)
 {
-    if (getuid() == 0) {
-        return proc(cmd, args, output, input, quiet);
-    }
-
     if (cmd != helperLibrary) {
         qWarning() << "Refusing to elevate unexpected command directly:" << cmd;
         return false;

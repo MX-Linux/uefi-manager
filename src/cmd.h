@@ -33,6 +33,8 @@ class Cmd : public QProcess
     Q_OBJECT
 public:
     explicit Cmd(QObject *parent = nullptr);
+    ~Cmd() override;
+    static bool elevationWasDenied() { return elevationFailed; }
     bool proc(const QString &cmd, const QStringList &args = {}, QString *output = nullptr,
               const QByteArray *input = nullptr, QuietMode quiet = QuietMode::No, Elevation elevation = Elevation::No);
     bool procAsRoot(const QString &cmd, const QStringList &args = {}, QString *output = nullptr,
@@ -52,6 +54,8 @@ private slots:
     void handleStandardOutput();
 
 private:
+    QProcess session;
+    bool requesting = false;
     QString outBuffer;
     QString elevationCommand;
     QString helper;
