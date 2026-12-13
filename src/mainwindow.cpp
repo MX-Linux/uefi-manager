@@ -789,6 +789,8 @@ void MainWindow::filterDrivePartitions()
     }
     if (ui->tabWidget->currentIndex() == Tab::StubInstall) {
         refreshKernelSelection();
+    } else if (ui->tabWidget->currentIndex() == Tab::Frugal) {
+        ui->pushNext->setEnabled(frugalLocationReady());
     }
 }
 
@@ -1043,6 +1045,11 @@ void MainWindow::refreshEntries()
     ui->pushBack->setHidden(true);
 }
 
+bool MainWindow::frugalLocationReady() const
+{
+    return !ui->comboDrive->currentText().isEmpty() && !ui->comboPartition->currentText().isEmpty();
+}
+
 void MainWindow::refreshFrugal()
 {
     Cmd::resetElevation();
@@ -1050,7 +1057,6 @@ void MainWindow::refreshFrugal()
     ui->stackedFrugal->setCurrentIndex(Page::Location);
     ui->pushCancel->setEnabled(true);
     ui->pushBack->setEnabled(false);
-    ui->pushNext->setEnabled(true);
     ui->pushNext->setText(tr("Next"));
     ui->pushNext->setIcon(QIcon::fromTheme("go-next"));
 }
@@ -1797,8 +1803,8 @@ void MainWindow::pushNextClicked()
     Cmd::resetElevation();
     if (ui->tabWidget->currentIndex() == Tab::Frugal) {
         if (ui->stackedFrugal->currentIndex() == Page::Location) {
-            ui->pushNext->setEnabled(false);
-            if (!ui->comboDrive->currentText().isEmpty() && !ui->comboPartition->currentText().isEmpty()) {
+            if (frugalLocationReady()) {
+                ui->pushNext->setEnabled(false);
                 QString part = mountPartition(ui->comboPartition->currentText().section(' ', 0, 0));
                 if (part.isEmpty()) {
                     QMessageBox::critical(
@@ -1904,7 +1910,7 @@ void MainWindow::pushBackClicked()
         ui->pushBack->setEnabled(false);
         ui->pushNext->setText(tr("Next"));
         ui->pushNext->setIcon(QIcon::fromTheme("go-next"));
-        ui->pushNext->setEnabled(true);
+        ui->pushNext->setEnabled(frugalLocationReady());
     }
 }
 

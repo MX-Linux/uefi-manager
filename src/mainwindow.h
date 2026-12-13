@@ -150,6 +150,7 @@ private:
     void readBootEntries(QListWidget *listEntries, QLabel *textTimeout, QLabel *textBootNext, QLabel *textBootCurrent,
                          QStringList *bootorder);
     void refreshEntries();
+    [[nodiscard]] bool frugalLocationReady() const;
     void refreshFrugal();
     void refreshStubInstall();
     bool saveBootOrder(const QListWidget *list);
