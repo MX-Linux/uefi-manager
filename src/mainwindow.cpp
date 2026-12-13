@@ -1081,6 +1081,7 @@ bool MainWindow::readGrubEntry()
     options.uuid.clear();
     options.stringOptions.clear();
 
+    QString bootUuid;
     QTextStream in(&grubEntryFile);
     QString line;
     while (in.readLineInto(&line)) {
@@ -1088,19 +1089,37 @@ bool MainWindow::readGrubEntry()
         if (line.startsWith("menuentry")) {
             options.entryName = line.section('"', 1, 1).trimmed();
         } else if (line.startsWith("search")) {
-            options.uuid = line.section("--fs-uuid", 1, 1).trimmed();
+            const auto fields = line.simplified().split(' ');
+            if (fields.contains("--fs-uuid")) {
+                for (const auto &field : fields.mid(1)) {
+                    if (field.startsWith('#')) {
+                        break;
+                    }
+                    if (!field.startsWith('-')) {
+                        options.uuid = field;
+                    }
+                }
+            }
         } else if (line.startsWith("linux")) {
-            QStringList optionsList = line.split(' ').mid(1); // Skip the first "linux" element
+            QStringList optionsList = line.simplified().split(' ').mid(1); // Skip the first "linux" element
             for (const QString &option : optionsList) {
-                if (option.startsWith("bdir=")) {
+                if (option.startsWith('#')) {
+                    break;
+                }
+                if (option.startsWith("buuid=")) {
+                    bootUuid = option.mid(6);
+                } else if (option.startsWith("bdir=")) {
                     options.bdir = option.section('=', 1, 1).trimmed();
                 } else if (PERSISTENCE_TYPES.contains(option)) {
                     options.persistenceType = PERSISTENCE_TYPES[option];
-                } else if (!option.startsWith("buuid=") && !option.endsWith("vmlinuz")) {
+                } else if (!option.endsWith("vmlinuz")) {
                     options.stringOptions.append(option + ' ');
                 }
             }
         }
+    }
+    if (options.uuid.isEmpty()) {
+        options.uuid = bootUuid;
     }
     options.stringOptions = options.stringOptions.trimmed();
     grubEntryFile.close();
@@ -1669,9 +1688,22 @@ void MainWindow::validateAndLoadOptions(const QString &frugalDir)
         return;
     }
 
-    bool success = readGrubEntry();
-    if (!success) {
-        QMessageBox::critical(this, tr("UEFI Installer"), tr("Failed to read grub.entry file."));
+    if (!readGrubEntry()) {
+        ui->pushBack->click();
+        return;
+    }
+
+    QStringList missing;
+    auto absent = [](const QString &value) { return value.isEmpty() || value == "\"\"" || value == "''"; };
+    if (absent(options.bdir)) {
+        missing << "bdir";
+    }
+    if (absent(options.uuid)) {
+        missing << "buuid";
+    }
+    if (!missing.isEmpty()) {
+        QMessageBox::critical(this, tr("UEFI Installer"),
+                              tr("Missing boot parameters in grub.entry: %1").arg(missing.join(", ")));
         ui->pushBack->click();
         return;
     }
