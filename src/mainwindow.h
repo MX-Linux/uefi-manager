@@ -152,6 +152,7 @@ private:
     void refreshFrugal();
     void refreshStubInstall();
     bool saveBootOrder(const QListWidget *list);
+    void refreshKernelSelection();
     void selectKernel(const QString &mountPoint);
     void validateAndLoadOptions(const QString &frugalDir);
     bool isSystemd() const;

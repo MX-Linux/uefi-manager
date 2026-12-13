@@ -42,6 +42,7 @@
 #include <QScopedValueRollback>
 #include <QScreen>
 #include <QSet>
+#include <QSignalBlocker>
 #include <QStandardPaths>
 #include <QStorageInfo>
 #include <QTextStream>
@@ -365,7 +366,9 @@ void MainWindow::setConnections()
     connect(ui->comboDriveStub, &QComboBox::currentTextChanged, this, &MainWindow::checkDoneStub);
     connect(ui->comboKernel, &QComboBox::currentTextChanged, this, &MainWindow::checkDoneStub);
     connect(ui->comboKernel, &QComboBox::currentTextChanged, this, &MainWindow::kernelSelectionChanged);
-    connect(ui->comboPartitionStub, &QComboBox::currentTextChanged, this, &MainWindow::checkDoneStub);
+    // activated also fires when retrying the same partition after a cancelled unlock.
+    // Programmatic changes during drive filtering run discovery explicitly.
+    connect(ui->comboPartitionStub, &QComboBox::activated, this, &MainWindow::refreshKernelSelection);
     connect(ui->textEntryName, &QLineEdit::textChanged, this, &MainWindow::checkDoneStub);
     connect(ui->textKernelOptions, &QLineEdit::textChanged, this, &MainWindow::checkDoneStub);
 }
@@ -776,7 +779,34 @@ void MainWindow::filterDrivePartitions()
         comboPartition->blockSignals(false);
     }
 
-    guessPartition();
+    {
+        const QSignalBlocker blocker(comboPartition);
+        guessPartition();
+    }
+    if (ui->tabWidget->currentIndex() == Tab::StubInstall) {
+        refreshKernelSelection();
+    }
+}
+
+void MainWindow::refreshKernelSelection()
+{
+    Cmd::resetElevation();
+    // A cancelled unlock or failed mount must leave no usable state from the previous partition.
+    kernelBootDir.clear();
+    kernelRootDir.clear();
+    autoKernelOptions.clear();
+    ui->comboKernel->clear();
+    ui->textKernelOptions->clear();
+    ui->textEntryName->clear();
+    checkDoneStub();
+
+    const QString partition = ui->comboPartitionStub->currentText().section(' ', 0, 0);
+    if (!partition.isEmpty()) {
+        const QString rootDir = mountPartition(partition);
+        if (!rootDir.isEmpty()) {
+            selectKernel(rootDir);
+        }
+    }
 }
 
 void MainWindow::selectKernel(const QString &rootDir)
@@ -786,8 +816,6 @@ void MainWindow::selectKernel(const QString &rootDir)
     QStringList kernelFiles = bootDir.entryList({"vmlinuz-*"}, QDir::Files | QDir::NoDotAndDotDot, QDir::Name);
     std::transform(kernelFiles.begin(), kernelFiles.end(), kernelFiles.begin(),
                    [](const QString &file) { return file.mid(QStringLiteral("vmlinuz-").length()); });
-    ui->comboKernel->clear();
-    ui->textKernelOptions->setText("");
 
     QStringList sortedKernelFiles = utils::sortKernelVersions(kernelFiles);
     if (sortedKernelFiles.count() == 0) {
@@ -1441,22 +1469,6 @@ void MainWindow::guessPartition()
 
     const int partitionCount = comboPartition->count();
 
-    // Define local lambda function findKernel
-    auto findKernel = [this]() {
-        if (!ui->comboPartitionStub->currentText().isEmpty()) {
-            const QString mountPoint = mountPartition(ui->comboPartitionStub->currentText().section(' ', 0, 0));
-            if (mountPoint.isEmpty()) {
-                return;
-            }
-            selectKernel(mountPoint);
-        }
-    };
-
-    if (ui->tabWidget->currentIndex() == Tab::StubInstall) {
-        disconnect(ui->comboPartitionStub, nullptr, this, nullptr);
-        connect(ui->comboPartitionStub, &QComboBox::currentTextChanged, this, findKernel);
-    }
-
     // Known identifiers for Linux root partitions
     const QString rootMXLabel = "rootMX";
     const QStringList linuxPartTypes = {
@@ -1499,8 +1511,6 @@ void MainWindow::guessPartition()
         // Fall back to checking for any Linux partition type
         findPartition("PARTTYPE", QRegularExpression(linuxPartTypes.join('|'), QRegularExpression::CaseInsensitiveOption));
     }
-
-    findKernel();
 }
 
 void MainWindow::detectRootDevice()
@@ -1796,12 +1806,12 @@ void MainWindow::pushNextClicked()
         }
     } else if (ui->tabWidget->currentIndex() == Tab::StubInstall) {
         if (ui->comboDriveStub->currentText().isEmpty() || ui->comboPartitionStub->currentText().isEmpty()
-            || ui->textEntryName->text().isEmpty()) {
+            || kernelRootDir.isEmpty() || ui->textEntryName->text().isEmpty()) {
             QMessageBox::warning(this, QApplication::applicationDisplayName(), tr("All fields are required"));
             return;
         }
         QString part = mountPartition(ui->comboPartitionStub->currentText().section(' ', 0, 0));
-        if (part.isEmpty()) {
+        if (part.isEmpty() || part != kernelRootDir) {
             QMessageBox::critical(
                 this, QApplication::applicationDisplayName(),
                 tr("Could not mount partition. Please make sure you selected the correct partition."));
