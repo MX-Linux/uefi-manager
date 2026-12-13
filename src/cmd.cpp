@@ -98,12 +98,13 @@ bool Cmd::proc(const QString &cmd, const QStringList &args, QString *output, con
     outBuffer.clear();
 
     if (state() != QProcess::NotRunning) {
-        qDebug() << "Process already running:" << program() << arguments();
+        qDebug() << "Process already running:" << program();
         return false;
     }
 
     if (quiet == QuietMode::No) {
-        qDebug() << cmd << args;
+        // Arguments can include boot options even if registration never succeeds.
+        qDebug() << cmd;
     }
 
     QEventLoop loop;

@@ -1453,16 +1453,10 @@ QString MainWindow::getFallbackOptions(const QString &rootDir, const QString &ro
         // Combine both options
         if (!linuxOptions.isEmpty()) {
             bootOptions += " " + linuxOptions;
-            qDebug() << "Boot options from GRUB_CMDLINE_LINUX:" << linuxOptions;
         }
 
         if (!defaultOptions.isEmpty()) {
             bootOptions += " " + defaultOptions;
-            qDebug() << "Boot options from GRUB_CMDLINE_LINUX_DEFAULT:" << defaultOptions;
-        }
-
-        if (!linuxOptions.isEmpty() || !defaultOptions.isEmpty()) {
-            qDebug() << "Combined boot options:" << bootOptions;
         }
     }
     return bootOptions.trimmed();
@@ -1476,7 +1470,7 @@ QString MainWindow::combineBootOptions(const QString &parsedOptions, const QStri
         if (isSystemd() && !bootOptions.contains(initSystemd)) {
             if (isShimSystemd(rootDir)) {
                 bootOptions = bootOptions + " " + initSystemd;
-                qDebug() << "System init boot options added:" << bootOptions;
+                qDebug() << "System init boot options added";
             }
         }
     } else {

@@ -95,7 +95,7 @@ copy_log() {
         echo "Error: no log data received" >&2
         return 1
     fi
-    chmod 644 "$tmp"
+    chmod 600 "$tmp"
     mv -f -- "$tmp" "$dest"
 }
 
