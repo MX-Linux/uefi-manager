@@ -24,6 +24,7 @@ private slots:
     void extractDisk_virtio();
     void extractDisk_wholeDisk();
 
+    void resolveKernelFiles_frugal();
     void resolveKernelFiles_debian();
     void resolveKernelFiles_archPairs();
     void resolveKernelFiles_archMissingInitramfs();
@@ -148,6 +149,22 @@ static void touchFiles(const QString &dir, const QStringList &names)
         QFile file(dir + '/' + name);
         QVERIFY(file.open(QIODevice::WriteOnly));
     }
+}
+
+void TestUtils::resolveKernelFiles_frugal()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    // A previous kernel selection must not override a frugal installation.
+    touchFiles(dir.path(), {"vmlinuz-linux", "initramfs-linux.img", "vmlinuz-linux-lts", "initramfs-linux-lts.img"});
+    const auto fallback = utils::resolveKernelFiles(dir.path(), "linux-lts", true);
+    QCOMPARE(fallback.vmlinuz, dir.filePath("vmlinuz-linux"));
+    QCOMPARE(fallback.initrd, dir.filePath("initramfs-linux.img"));
+
+    touchFiles(dir.path(), {"vmlinuz", "initrd.gz"});
+    const auto native = utils::resolveKernelFiles(dir.path(), "linux-lts", true);
+    QCOMPARE(native.vmlinuz, dir.filePath("vmlinuz"));
+    QCOMPARE(native.initrd, dir.filePath("initrd.gz"));
 }
 
 void TestUtils::resolveKernelFiles_debian()
