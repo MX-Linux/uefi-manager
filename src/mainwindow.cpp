@@ -1708,12 +1708,10 @@ void MainWindow::validateAndLoadOptions(const QString &frugalDir)
         return;
     }
 
-    if (!options.persistenceType.isEmpty()) {
-        ui->comboFrugalMode->setCurrentText(options.persistenceType);
-    }
-    if (!options.entryName.isEmpty()) {
-        ui->textUefiEntryFrugal->setText(options.entryName);
-    }
+    // A missing mode must leave the kernel command line without a persistence token.
+    ui->comboFrugalMode->setCurrentIndex(ui->comboFrugalMode->findText(options.persistenceType));
+    ui->textUefiEntryFrugal->setText(options.entryName.isEmpty() ? QStringLiteral("MX Linux - frugal")
+                                                                : options.entryName);
     ui->textOptionsFrugal->setText(options.stringOptions);
     ui->pushNext->setEnabled(true);
     ui->pushNext->setText(tr("Install"));
